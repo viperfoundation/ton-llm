@@ -1,0 +1,85 @@
+{
+ "measured": {
+  "chunk_bytes": 62230,
+  "ext_msg_boc_bytes": 64310,
+  "deploy_fee_TON": 0.036652804,
+  "rent_per_chunk_year_TON": 0.032221231,
+  "deploy_TON_per_MB": 0.589,
+  "rent_TON_per_MB_year": 0.5178
+ },
+ "TON_USD": 0.778,
+ "rows": [
+  {
+   "name": "1 MB",
+   "bytes": 1000000,
+   "chunks": 17,
+   "upfront_TON": 0.63,
+   "rent_per_year_TON": 0.548,
+   "msgs_only_TON": 0.63,
+   "upfront_USD": 0.49,
+   "rent_per_year_USD": 0.43,
+   "perm_100y_TON": 55.4,
+   "perm_100y_USD": 43
+  },
+  {
+   "name": "10 MB",
+   "bytes": 10000000,
+   "chunks": 161,
+   "upfront_TON": 5.966,
+   "rent_per_year_TON": 5.188,
+   "msgs_only_TON": 5.966,
+   "upfront_USD": 4.64,
+   "rent_per_year_USD": 4.04,
+   "perm_100y_TON": 524.7,
+   "perm_100y_USD": 408
+  },
+  {
+   "name": "100 MB",
+   "bytes": 100000000,
+   "chunks": 1607,
+   "upfront_TON": 59.544,
+   "rent_per_year_TON": 51.78,
+   "msgs_only_TON": 59.544,
+   "upfront_USD": 46.33,
+   "rent_per_year_USD": 40.28,
+   "perm_100y_TON": 5237.5,
+   "perm_100y_USD": 4075
+  },
+  {
+   "name": "stories260K demo (1.06 MB)",
+   "bytes": 1062767,
+   "chunks": 18,
+   "upfront_TON": 0.667,
+   "rent_per_year_TON": 0.58,
+   "msgs_only_TON": 0.667,
+   "upfront_USD": 0.52,
+   "rent_per_year_USD": 0.45,
+   "perm_100y_TON": 58.7,
+   "perm_100y_USD": 46
+  },
+  {
+   "name": "Brok-equivalent (8.17 MB)",
+   "bytes": 8168939,
+   "chunks": 132,
+   "upfront_TON": 4.891,
+   "rent_per_year_TON": 4.253,
+   "msgs_only_TON": 4.891,
+   "upfront_USD": 3.81,
+   "rent_per_year_USD": 3.31,
+   "perm_100y_TON": 430.2,
+   "perm_100y_USD": 335
+  },
+  {
+   "name": "gpt-oss-20b MXFP4 (13,761,300,984 B)",
+   "bytes": 13761300984,
+   "chunks": 221137,
+   "upfront_TON": 8193.746,
+   "rent_per_year_TON": 7125.306,
+   "msgs_only_TON": 8193.746,
+   "upfront_USD": 6374.73,
+   "rent_per_year_USD": 5543.49,
+   "perm_100y_TON": 720724.4,
+   "perm_100y_USD": 560724
+  }
+ ]
+}

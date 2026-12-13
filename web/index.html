@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An LLM that lives on TON</title>
+<style>
+  body { font: 15px/1.5 ui-monospace, Menlo, monospace; background: #0d0f12; color: #d7dde4; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.2rem; } label { display: block; margin-top: .8rem; color: #9aa6b2; }
+  input, select, button { font: inherit; background: #171b21; color: inherit; border: 1px solid #2d3440; border-radius: 6px; padding: .4rem .6rem; width: 100%; box-sizing: border-box; }
+  button { width: auto; margin-top: 1rem; cursor: pointer; background: #0a84ff; border-color: #0a84ff; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  #log { color: #9aa6b2; white-space: pre-wrap; margin-top: 1rem; }
+  #out { white-space: pre-wrap; margin-top: 1rem; padding: 1rem; background: #171b21; border-radius: 6px; min-height: 4rem; }
+  :focus-visible { outline: 2px solid #ffd60a; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<h1>stories260K, read from TON contracts and run in this tab</h1>
+<p>Every byte of the model comes from chunk contracts on chain and is checked against SHA-256 before it runs. No server.</p>
+<label for="src">Chain</label>
+<select id="src">
+  <option value="snapshot">local sandbox snapshot (chain/sandbox-snapshot.js)</option>
+  <option value="https://testnet.toncenter.com/api/v2">TON testnet (toncenter)</option>
+  <option value="https://toncenter.com/api/v2">TON mainnet (toncenter)</option>
+</select>
+<label for="addr">Manifest contract address</label>
+<input id="addr" spellcheck="false">
+<button id="load">Load model from chain</button>
+<label for="prompt">Prompt</label>
+<input id="prompt" value="Once upon a time">
+<label for="temp">Temperature (0 = greedy)</label>
+<input id="temp" type="number" min="0" max="2" step="0.1" value="0.8">
+<button id="go" disabled>Generate</button>
+<div id="log" role="status" aria-live="polite"></div>
+<div id="out" aria-live="polite"></div>
+<script src="chain/sandbox-snapshot.js"></script>
+<script src="ton-llm.js"></script>
+<script>
+const $ = id => document.getElementById(id), log = s => $('log').textContent += s + '\n';
+const snap = window.TON_LLM_SNAPSHOT;
+const q = new URLSearchParams(location.search);
+$('addr').value = q.get('manifest') || (snap && snap.manifest) || '';
+if (q.get('chain')) $('src').value = q.get('chain');
+let model, tok;
+$('load').onclick = async () => {
+  $('load').disabled = true; $('log').textContent = '';
+  try {
+    const v = $('src').value;
+    const src = v === 'snapshot' ? TonLLM.snapshotSource(snap.accounts) : TonLLM.toncenterSource(v);
+    const t0 = performance.now();
+    const { manifest, files } = await TonLLM.readRelease(src, $('addr').value.trim(),
+      (i, n, name) => { $('log').textContent = `reading ${name}: chunk ${i}/${n}`; });
+    log(`\n${manifest.name}: ${Object.keys(files).length} files, all SHA-256 verified in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+    for (const f of manifest.files) log(`  ${f.name}  ${f.bytes} B  sha256 ${f.sha256.slice(0, 16)}...  ${f.chunks.length} contracts`);
+    model = TonLLM.loadModel(files['stories260K.bin']);
+    tok = TonLLM.loadTokenizer(files['tok512.bin'], model.p.vocab);
+    $('go').disabled = false;
+  } catch (e) { log('error: ' + e.message); }
+  $('load').disabled = false;
+};
+$('go').onclick = async () => {
+  $('go').disabled = true; $('out').textContent = '';
+  model.s.kc.fill(0); model.s.vc.fill(0);
+  const it = TonLLM.generate(model, tok, $('prompt').value, { temperature: Number($('temp').value), seed: Date.now() % 1e9 || 1, steps: 256 });
+  const step = () => { for (let i = 0; i < 8; i++) { const r = it.next(); if (r.done) { $('go').disabled = false; return; } $('out').textContent += r.value; } setTimeout(step, 0); };
+  step();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+{
+ "manifest": "EQCSaDWmbOOAYIp1rkfR1C6OkGNDvKaagRyN0HH_JT6ikaxr",
+ "name": "stories260K on TON",
+ "format": "llama2.c fp32",
+ "chunk_contract_code_hash": "a09962780dbafa8c23932c2ae66f7d10bc3bbda81a804f4bb299f4ee257ad71e",
+ "files": [
+  {
+   "name": "stories260K.bin",
+   "bytes": 1056540,
+   "sha256": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+   "chunks": [
+    {
+     "address": "EQDex_rT-jjeVgcCfhvwStwH6f6URUaHY_XnfkKMFVtHedCm",
+     "bytes": 62230,
+     "sha256": "2d543d9ac0d85fabb730523fa67f942bfe26034749c1c49e99a0ec246cd12b4b"
+    },
+    {
+     "address": "EQBeoW-hL0bcll5NNdxoPOU1wA4_DxQVs63IAxRrvo41Q-9L",
+     "bytes": 62230,
+     "sha256": "7f6ca0b7e4eef3a6bc7c11c7ffbc2a459b51aa80a1cd0835e00930d7ae2bd842"
+    },
+    {
+     "address": "EQBiV3YKNUVJ0ym94wqsSw-CkzvripPSq3pi35yBPousgAyW",
+     "bytes": 62230,
+     "sha256": "9a5156fde106e769e76db29ce3452a73e6a917d4113d999765bdee18e3f0a6e7"
+    },
+    {
+     "address": "EQBR-CY6WiEtSsPTnt05p6uWdu4pw4WSmZnSbnhSrhjiWRDr",
+     "bytes": 62230,
+     "sha256": "6b9cdc696a88f08404385cfce249c8d5937f6ba13c828ccd3edfe192e0a4985b"
+    },
+    {
+     "address": "EQBQt5voSI_FbALVgOXDinFhHHTHoN-teN89fV6oXRN5q4pw",
+     "bytes": 62230,
+     "sha256": "33842091004c8723b7aa46badd25505f8d4b2b55ff907b594ae4384737d2fd31"
+    },
+    {
+     "address": "EQCOuEqOSVZMog-XfrKC3nLoeazQrJx8GyfqITS769nY0Wt0",
+     "bytes": 62230,
+     "sha256": "90d3a95c6f461b6607b7ff6ab5970b47b48069e6b9fa0744b5e7c1c32bd997c8"
+    },
+    {
+     "address": "EQC3DP8pjtAMmPnYlZhlBk97K_9e9j_4teFvqv5WQvluFVnC",
+     "bytes": 62230,
+     "sha256": "5502df7f6a5f390962b64f059fa4d91283bb4bf177ee7187a6e0396666aad361"
+    },
+    {
+     "address": "EQBHlF50FGT8SAucnX9K6xthBYxX-Klh-EhotB_fe2s-fEcy",
+     "bytes": 62230,
+     "sha256": "69a2f60702d69bcdbc6bf53332f3a7f46512f777bbec72272dc6a003ed060870"
+    },
+    {
+     "address": "EQCXEteZEmpXWa3DFIkXmAkPDzQLi-L32VjCL85A5uzSTKVo",
+     "bytes": 62230,
+     "sha256": "5edd29dfb08218ac2ef8976c7a3d23a48d69676e7d220bfd6de7a31a77da1b92"
+    },
+    {
+     "address": "EQB3xQgBURQEHNEjh5NXZBRGeRlaN7bNr1FWAzKrr1ElzCLm",
+     "bytes": 62230,
+     "sha256": "6efea88c6208a462110413c50d399e6f6ef4299ba4825d4f5bedd2eea8fe2b28"
+    },
+    {
+     "address": "EQCbpTrmwYjZo-bgzEXTHwRSwhPzYNiwOkQntfwNoygaRPnV",
+     "bytes": 62230,
+     "sha256": "36fb37e78fc5f52906fe77f71a216396cb38c21d94f2c4b8410c613a332ec987"
+    },
+    {
+     "address": "EQDMKLDC7ovhy2EpWXOdpeo_pJ-qz9MU-oaQiGHAKuRAQTEm",
+     "bytes": 62230,
+     "sha256": "17fdaf030b8f5a488ceb85bdd700bdb2d432a2ba853791f2f34fdfe0f60b6001"
+    },
+    {
+     "address": "EQCLjm7VxAWO2uZ3XVZNEgkoRLQCDssBWOJI4uCDI70aLSwJ",
+     "bytes": 62230,
+     "sha256": "d15e4aac098a38dc8927a4b620bcab092a630a307db5376a635c6409e890ebcd"
+    },
+    {
+     "address": "EQCN-XpnmVkr3C327P0vHhJJfjRD6bBjfQ-4KcXqrJajuYkg",
+     "bytes": 62230,
+     "sha256": "8dc79889a77cf37190eb165271b9e4a94c92ee20e60b13a81f7c07baabe7ab3c"
+    },
+    {
+     "address": "EQDCAAbDFewTKTUdZ-KNt_Ic0WidCBme4l3_UZGZHM9mdfSY",
+     "bytes": 62230,
+     "sha256": "7484ec13dfd978612ac0ebeee586831474e2c455ee5161f493ad3fc30a6b475c"
+    },
+    {
+     "address": "EQCjEqPIYguxxxWb4mfjDP9TkOrNce4mGpZIKHqTOTfbHUfU",
+     "bytes": 62230,
+     "sha256": "dc38c0487e5938b79c5171b1cea6a631c2751a2ad6bf5c12b3cbf21e985d7da4"
+    },
+    {
+     "address": "EQCNa_SEIserJk233PfYVaQyBI21aMUJRZxdQJjLQxG0aw5N",
+     "bytes": 60860,
+     "sha256": "94372fd8d1ed2dd4a6b82571d5cb30a07ef3928ab7a2775e4f875dc07748cd36"
+    }
+   ]
+  },
+  {
+   "name": "tok512.bin",
+   "bytes": 6227,
+   "sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312",
+   "chunks": [
+    {
+     "address": "EQDF2gHLBtiJYIMGgJGn1jR58ZhhhS8__2-KQm0MBjlhs4yi",
+     "bytes": 6227,
+     "sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312"
+    }
+   ]
+  }
+ ]
+}
