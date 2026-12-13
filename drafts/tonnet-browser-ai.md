@@ -63,3 +63,37 @@ Everything is additive: a new settings page, a new optional preload API, and an 
 - Should the storage-record path stop parsing proxy logs (`manager.ts:290`) and use a bridge DNS call instead?
 - Text record or a dedicated DNS category?
 - Which runtime ships by default, and is a 13 GB model in scope for a browser at all?
+
+## Mode 2: on-device assistant for every user
+
+*Mode 1 (above) is one operator running a bot identity. Mode 2 is different: every user's own TON Browser runs a small model for that user only. Line references in this section are to `tonnet-browser-multidomain` at `d1da0be`.*
+
+**What the user gets.** Three buttons next to the chat composer, all local, nothing sent anywhere:
+- **Summarise chat**: the last N messages of the open room or DM become a short summary.
+- **Draft reply**: proposes a reply. It is placed in the composer and never sent automatically, so the user edits and presses Send.
+- **Translate**: one message, or the composer text, into the user's language.
+
+**Where each piece already exists**
+- *Chat context.* Room history already reaches the main process through `room.getTimeline` (`src/main/ipc/handlers/chat.ts:389`, `:612`, `limit: 100`). Live messages arrive through `room.event` and `dm.message` (`chat.ts:323`, `:338`). DM history is kept by the browser, which renders `dm.messages` (`ChatSidebar.tsx:143`). The assistant reads these and needs **no core change and no new RPC**.
+- *Output.* The composer is a plain controlled `<input value={input} onChange=...>` (`src/renderer/src/features/messenger/components/chat/ChatRoomView.tsx:421-440`). "Draft reply" calls `onInput(text)`. Sending stays the existing `room.sendMessage` / `dm.send` path (`chat.ts:508`, `:523`). DMs are capped at 1,400 bytes by the core (`community.MaxDMPlaintextBytes`, core `internal/community/crypto.go:26`), so drafts are cut to that.
+- *Model delivery.* The model is a TON Storage bag. The browser's daemon already adds bags with `download_all` (`src/main/storage/http-client.ts:96-105`). It reports `downloaded`/`size` progress (`src/shared/ipc-contract/storage.ts:25-50`, `http-client.ts:90`) and writes into the user's download path (`src/main/storage/daemon.ts:133`). The daemon listens on 127.0.0.1:5555 (see the browser draft). A model manager waits until `downloaded == size`, hashes the file and loads it only if SHA-256 matches.
+- *Naming and integrity.* A `.ton` name carries the record `ai_model={"bag":"<hex>","sha256":"<hex>","bytes":N,"format":"gguf"}`. DNS results already expose `text_records` (`src/wallet-engine/schemas.ts:74`). The same sha256 can also be anchored on chain, either in a tiny contract or as the manifest in our chunk-contract reader (`src/reader.js` in ton-llm). A swapped bag then fails closed.
+- *Runtime bundling.* The core binary ships under `resources/bin/<platform>` and is resolved by `getBinaryPath` (`src/main/utils/paths.ts:9-22`). It is copied to `Contents/Resources/bin` by `electron-builder.yml:62-66`, with a universal mac build (`:69`, `x64ArchFiles` `:74`). A runtime binary (for example llama.cpp `llama-server` or a small CLI) is bundled the same way. It is spawned like the messenger core (`src/main/messenger/client-manager.ts:89-106`), using the same `NativeProcessSupervisor` that Cocoon uses (`src/main/cocoon/manager.ts:15`).
+- *Opt-in.* Add a toggle next to the existing experimental messenger toggle (`src/renderer/src/features/settings/components/sections/ExperimentalSection.tsx:26-30`). The download happens only after the user accepts the size.
+
+**Model choice (assumptions, not measured here).**
+- A 1-3B instruct model at 4-bit, for example Qwen2.5-1.5B-Instruct or Llama-3.2-1B/3B-Instruct in GGUF Q4_K_M, is about 1-2 GB on disk. It needs about 1.5-3 GB RAM at 2k context.
+- On Apple Silicon it should give tens of tokens per second, and slower on older x86. Summary quality on 100 short chat lines, and translation quality for RU/EN, are unmeasured. Check licences before bundling: Llama has its own licence and Qwen2.5 is Apache-2.0 for most sizes.
+- The stories260K demo used in Mode 1 cannot follow instructions. It proves the plumbing only.
+
+**Cost.** One bag of about 1.5 GB at the p25 provider rate (2,500 nanoTON/MB/day) is about 1.4 TON/year. At the median rate (1,000,000) it is about 550 TON/year. This is linear scaling from the measured per-MB rates above, an assumption about the provider market. Each user's download uses peers and providers, not a server we run. Inference is free.
+
+**Privacy.** Chat text goes only to a local process over a pipe and is never written to disk by the assistant. This differs from Cocoon, which the browser already integrates as a separate staking/runner flow (`src/main/cocoon/manager.ts:1-6`) and which sends prompts to remote TEE hosts (assumption: from Cocoon's public design, not checked in this repo). Mode 2 stays fully on the device.
+
+**Effort (assumption).**
+- Model manager (add bag, wait for completion, verify sha256, record lookup): 3-4 days. This is shared with the browser draft's phase 2.
+- Bundled runtime plus supervisor wiring: 2-3 days, plus signing/notarisation of one more binary.
+- Three composer actions and prompt templates: 2 days.
+- Evaluation of summary/translation quality on real chats: 2 days.
+
+**Relation to the page API.** Mode 2 reuses the model manager and runtime from phases 2-4 above. It uses only the browser's own messenger UI, never `window.ton.ai` for pages, so no per-site permission is involved.
