@@ -66,6 +66,10 @@ $('go').onclick = async () => {
   const step = () => { for (let i = 0; i < 8; i++) { const r = it.next(); if (r.done) { $('go').disabled = false; return; } $('out').textContent += r.value; } setTimeout(step, 0); };
   step();
 };
+if (q.get('temp')) $('temp').value = q.get('temp');
+if (q.get('prompt')) $('prompt').value = q.get('prompt');
+// ?autorun=1: load and generate without clicks (used for headless screenshots)
+if (q.get('autorun')) $('load').onclick().then(() => $('go').onclick());
 </script>
 </body>
 </html>
