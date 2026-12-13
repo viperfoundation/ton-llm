@@ -1,3 +1,4 @@
 node_modules/
 *.mnemonic
 .DS_Store
+logs/

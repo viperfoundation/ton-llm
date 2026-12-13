@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>LLM в блокчейне TON: отчёт</title>
+<style>
+@page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+body { font: 10.5pt/1.42 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #15191e; }
+h1 { font-size: 17pt; margin: 0 0 2mm; } h2 { font-size: 12.5pt; margin: 5mm 0 1.5mm; border-bottom: 1px solid #d6dbe1; padding-bottom: 1mm; }
+.sub { color: #5b6672; margin-bottom: 3mm; }
+.kpi { display: flex; gap: 3mm; margin: 2mm 0 1mm; } .kpi div { flex: 1; border: 1px solid #d6dbe1; border-radius: 4px; padding: 2mm 3mm; }
+.kpi b { display: block; font-size: 14pt; } .kpi span { color: #5b6672; font-size: 9pt; }
+table { border-collapse: collapse; width: 100%; font-size: 9.3pt; margin: 1.5mm 0; } th, td { border: 1px solid #d6dbe1; padding: 1.2mm 1.8mm; text-align: left; vertical-align: top; }
+th { background: #f1f3f6; } td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+ul { margin: 1mm 0 1mm 5mm; padding: 0; } li { margin: .6mm 0; }
+code { font: 8.8pt ui-monospace, Menlo, monospace; background: #f1f3f6; padding: 0 1mm; border-radius: 2px; word-break: break-all; }
+.shots { display: flex; gap: 4mm; } .shots figure { flex: 1; margin: 0; } .shots img { width: 100%; border: 1px solid #d6dbe1; }
+figcaption { font-size: 8.5pt; color: #5b6672; } .small { font-size: 8.8pt; color: #5b6672; } .pb { break-before: page; }
+</style></head><body>
+
+<h1>LLM в блокчейне TON: что стоит что</h1>
+<div class="sub">14.12.2026. Цены: TON $0.778, BTC $47,845 (coingecko, mempool.space, 14.12.2026). Конфиг TON: mainnet, toncenter getConfigAll, 14.12.2026.</div>
+
+<!--STATUS--><div style="border:2px solid #2aa9f0;padding:8px 12px;margin:10px 0"><b>Статус 14.12 01:22:</b> Выкладка в mainnet на паузе по решению владельца. Деньги не отправлены, в сеть ничего не залито. Кошелёк создан, пустой.</div><!--/STATUS-->
+
+<div class="kpi">
+<div><b>0.67 TON</b><span>демо-модель 1.06 MB в контрактах, разово ($0.52)</span></div>
+<div><b>0.58 TON/год</b><span>рента за неё же ($0.45); 100 лет ≈ 59 TON ($46)</span></div>
+<div><b>~$990</b><span>Brok на Bitcoin: 8.17 MB, разово, навсегда</span></div>
+<div><b>$6.4k + $5.5k/год</b><span>gpt-oss-20b (13.76 GB) в контрактах</span></div>
+</div>
+
+<h2>1. Что за проект на Bitcoin: Brok v0.1 ("Ordinance")</h2>
+<ul>
+<li>Автор Tetsuo (@tetsuoai, aka Snowcra5h, команда AgenC). Видео из поста DocumentingBTC взято из x.com/tetsuoai/status/2132129856360227133. По кадрам видео нашёл manifest-инскрипцию <code>a43cad71…709fcdci0</code>.</li>
+<li><b>Модель:</b> Llama-подобная, 15,735,168 параметров (dim 384, 8 слоёв, словарь 4096). Предобучена на FineWeb-Edu и дообучена на "каноне" шифропанк-текстов (whitepaper, Hughes, May, b-money и др.). Квантизация своя, ORDW v2, ~3.4 бит/вес. <code>model.ordw</code> = 6,744,952 B.</li>
+<li><b>Как лежит:</b> 44 файла на 8,168,939 B (веса, токенайзер, канон, спецификация, раннер на C, движок на JS, код обучения, тесты). Это 63 обычные ordinals-инскрипции по ≤395,000 B плюс JSON-манифест с id и sha256 каждого куска. Рекурсивные инскрипции не используются: куски скачиваются curl/jq или движком <code>engine.js</code>, инференс локально в C (<code>ordinance.c</code>) или в JS в браузере.</li>
+<li><b>Цена (измерено):</b> сумма комиссий 63 reveal-транзакций = 2,062,665 sat при 1 sat/vB (блоки 979,799–979,801). Это ≈0.021 BTC ≈ $990, плюс мелкие commit-транзакции.</li>
+<li class="small">Источники (прочитаны целиком): ordiscan.com/content/&lt;id&gt; (manifest.json, tools/deploy.py, SPEC.txt, engine.js, ordinance.c), mempool.space/api/tx/&lt;txid&gt; × 63, cdn.syndication.twimg.com (JSON твитов).</li>
+</ul>
+
+<h2>2. Стоимость в TON (измерено)</h2>
+<p><b>Метод.</b> Полный живой конфиг mainnet загружен в локальную цепочку <code>@ton/sandbox</code>. В ней задеплоен случайный кусок 62,230 B, затем часы сдвинуты на год вперёд и снята фактически списанная рента. Результат: <b>деплой 0.589 TON/MB разово, рента 0.518 TON/MB в год.</b></p>
+<p>Почему так: с 29.04.2026 конфиг 18 берёт ренту только за ячейки (<code>bit_price_ps</code> 0, <code>cell_price_ps</code> 135). Форвард-цены basechain (конфиг 25) дают ≈75k nanoTON за полную ячейку. Лимиты (конфиг 43): внешнее сообщение ≤65,535 B, внутреннее ≤256 KB, аккаунт ≤65,536 ячеек (≈8.3 MB).</p>
+<table>
+<tr><th>Объём</th><th>Контрактов</th><th>Разово (деплой)</th><th>Рента/год</th><th>100 лет вперёд</th></tr>
+<tr><td>1 MB</td><td class="n">17</td><td class="n">0.63 TON ($0.49)</td><td class="n">0.55 TON ($0.43)</td><td class="n">55 TON ($43)</td></tr>
+<tr><td>10 MB</td><td class="n">161</td><td class="n">5.97 TON ($4.6)</td><td class="n">5.19 TON ($4.0)</td><td class="n">525 TON ($408)</td></tr>
+<tr><td>100 MB</td><td class="n">1,607</td><td class="n">59.5 TON ($46)</td><td class="n">51.8 TON ($40)</td><td class="n">5,238 TON ($4.1k)</td></tr>
+<tr><td>Демо stories260K, 1.06 MB</td><td class="n">19</td><td class="n">0.67 TON ($0.52)</td><td class="n">0.58 TON ($0.45)</td><td class="n">59 TON ($46)</td></tr>
+<tr><td>Объём Brok, 8.17 MB</td><td class="n">132</td><td class="n">4.9 TON ($3.8)</td><td class="n">4.25 TON ($3.3)</td><td class="n">430 TON ($335)</td></tr>
+<tr><td>gpt-oss-20b MXFP4, 13,761,300,984 B</td><td class="n">221,137</td><td class="n">8,194 TON ($6.4k)</td><td class="n">7,125 TON ($5.5k)</td><td class="n">720,724 TON ($561k)</td></tr>
+</table>
+<p class="small">Размер gpt-oss-20b взят из метаданных HF API (<code>original/model.safetensors</code>), без скачивания. Не измерено, а оценено: оплата адреса перед деплоем ≈0.0004 TON на кусок (уже включена) и время загрузки gpt-oss: 221k сообщений по 64 KB ≈61 ч через toncenter без ключа (1 запрос/с), ≈6 ч при ~10/с.</p>
+
+<h2>3. Варианты хранения</h2>
+<table>
+<tr><th>Вариант</th><th>Цена</th><th>Насколько "навсегда"</th></tr>
+<tr><td><b>(a) Данные в состоянии контрактов</b></td><td>0.59 TON/MB разово + 0.52 TON/MB/год</td><td>Пока оплачена рента. Без денег контракт замораживается, когда долг превысит 0.1 TON (заморозить может любой, прислав ему транзакцию), и удаляется при долге 1 TON. У замороженного остаётся только хеш данных, поэтому восстановить его может любой, у кого есть байты. Единственный вариант, где хранение гарантирует протокол.</td></tr>
+<tr><td><b>(b) Только в сообщениях / истории</b></td><td>≈0.59 TON/MB разово, ренты нет</td><td>Без гарантий: лайтсерверы хранят только свежую историю. Данные живут, пока кто-то держит архивную ноду, и протокол за это не платит.</td></tr>
+<tr><td><b>(c) Bag в TON Storage + провайдеры</b></td><td>Ставку назначает сам провайдер. Живой список tonapi: 100 провайдеров принимают контракты, медиана 1,000,000 nanoTON/MB/день, нижняя четверть 2,500. 1 MB: 0.001–0.39 TON/год. gpt-oss-20b: только 8 провайдеров берут файлы ≥13.8 GB, у реалистичных <b>4.8–16 TON/год</b>.</td><td>Пока платят и пока провайдер онлайн. Ставки заявлены самими провайдерами, их доступность не проверял.</td></tr>
+<tr><td><b>(d) Bag + якорь в сети (хеш)</b></td><td>&lt;0.01 TON разово + ~0.0002 TON/год (крошечный контракт или DNS-запись)</td><td>Целостность гарантирована, доступность нет: данные есть, пока их кто-то раздаёт.</td></tr>
+</table>
+
+<h2>4. Выбранный дизайн</h2>
+<ul>
+<li><b>Контракты-куски с адресом от содержимого</b> (Tolk): адрес = hash(code, data), то есть функция самих байтов.</li>
+<li><b>Деплой в два шага:</b> адрес сначала пополняется, затем <b>одно</b> внешнее сообщение приносит код и данные. Так байты не оплачиваются дважды, как при деплое из кошелька, и выходит вдвое дешевле. Контракт принимает такое сообщение один раз (флаг sealed), все последующие отбрасываются бесплатно, поэтому слить предоплаченную ренту нельзя.</li>
+<li><b>Упаковка:</b> 127 B на ячейку, 4-арное дерево (глубина далеко от лимита 512). Кусок = 62,230 B, внешнее сообщение 64,310 B при лимите 65,535.</li>
+<li><b>Манифест:</b> JSON (имена, sha256, адреса кусков) в своём контракте; публиковать нужно только его адрес.</li>
+<li><b>Читалка и инференс:</b> читалка без зависимостей через toncenter v2 проверяет sha256 каждого куска и файла. Инференс llama2.c на чистом JS прямо во вкладке.</li>
+<li><b>Демо-модель</b> llama2.c stories260K (1.06 MB, MIT). Это самая дешёвая настоящая модель.</li>
+<li><b>Рекомендация:</b> для малых моделей контракты с предоплатой ренты; для крупных bag + хеш в сети.</li>
+</ul>
+
+<h2 class="pb">5. Что работает: демо-страница генерирует текст</h2>
+<p>Проверено:</p>
+<ul>
+<li><code>npm test</code>: 3/3 зелёных.
+  <ul>
+  <li>Упаковка и распаковка байт-в-байт.</li>
+  <li>Деплой 19 кусков + манифеста в локальную цепочку с живым конфигом mainnet, комиссии деплоя 0.628 TON.</li>
+  <li>Повторное внешнее сообщение отклоняется.</li>
+  <li>Обратное чтение совпадает байт-в-байт, sha256 сходится.</li>
+  <li>Инференс совпадает с greedy-выводом оригинального llama2.c.</li>
+  </ul></li>
+<li>Скриншоты ниже: headless Chrome открыл страницу по file://. Модель прочитана из снапшота локальной цепочки (19 контрактов, все sha256 верны) и сгенерировала текст.</li>
+</ul>
+<div class="shots">
+<figure><img src="demo-greedy.png"><figcaption>temperature 0, "Once upon a time": совпадает с llama2.c</figcaption></figure>
+<figure><img src="demo-sampled.png"><figcaption>temperature 0.8, "The little robot"</figcaption></figure>
+</div>
+<p class="small">Не проверено: чтение с живого toncenter (testnet ждёт фаусет) и запуск внутри TON Browser.</p>
+
+<h2>6. TON Browser × TON Messenger: идеи</h2>
+<p>Основано на read-only просмотре кода, ссылки file:line в черновиках.</p>
+<table>
+<tr><th>Идея</th><th>Как встраивается (код)</th><th>Трудозатраты</th><th>Цена в сети</th></tr>
+<tr><td>Демо как ton://-сайт из bag</td><td>Браузер открывает index.html из bag через <code>loadFile</code>, то есть как file:// (tabs-storage.ts:312-333), во вкладке с sandbox (browser-view.ts:148-154). Страница уже на классических скриптах и относительных путях, это подходит.</td><td>часы (создать bag бандловым tonutils-storage)</td><td>bag: ~0.001–0.4 TON/год за 1 MB</td></tr>
+<tr><td>"Модель по имени": .ton-запись <code>ai_model={bag, sha256, bytes, format}</code></td><td>Браузер уже отдаёт <code>text_records</code> (schemas.ts:61-76). Мессенджер читает любую категорию через <code>resolveKey</code> (tondns.go:281-306), но нужен парсер-сосед.</td><td>~1 день на приложение</td><td>одно обновление DNS ≈0.01–0.05 TON (не измерял)</td></tr>
+<tr><td>AI-участник в Messenger (локальный инференс, без сервера)</td><td>Отдельный процесс запускает <code>tonnet-messenger run --stdio</code> (JSON-RPC), так же как браузер (client-manager.ts:89-106). Слушает <code>room.event</code>/<code>dm.message</code>, отвечает через <code>room.sendMessage</code>/<code>dm.send</code> (server.go:441, 514). Ядро менять не нужно.</td><td>~2 дня (бот на stories260K)</td><td>0 (инференс локальный)</td></tr>
+<tr><td>Раздача gpt-oss-20b через TON Storage + хеш в сети</td><td>Скачивает браузерный tonutils-storage, прогресс через /api/v1/details (лимита размера не нашёл). Риск: <code>resolveBagDetails</code> не ждёт окончания загрузки.</td><td>3–4 дня (менеджер моделей)</td><td>4.8–16 TON/год + якорь &lt;0.01 TON</td></tr>
+</table>
+
+<h2>7. Черновики предложений апстриму (не отправлены)</h2>
+<ul>
+<li><b>drafts/tonnet-messenger-ai.md.</b> AI-участник по opt-in. Бот = обычный клиент со своей <code>msg_id</code>-идентичностью. Модель находится по .ton-имени и проверяется по sha256, инференс у оператора бота.
+  <ul>
+  <li>Против спама: лимиты на комнату и на отправителя, метка "AI, model, sha256", отвечает только по обращению, игнорирует других ботов.</li>
+  <li>План: бот (~2 дня) → парсер записи (~1 день) → опциональный флаг <code>kind: bot</code> (2–3 дня).</li>
+  </ul></li>
+<li><b>drafts/tonnet-browser-ai.md.</b> Менеджер моделей: добавить bag, дождаться полной загрузки, сверить sha256.
+  <ul>
+  <li>Инференс в изолированном utility-процессе.</li>
+  <li>API для страниц <code>window.ton.ai.complete</code> через существующий preload, с разрешением на сайт; отдаёт только текст.</li>
+  <li>План: демо как bag-сайт (часы) → менеджер (3–4 дня) → модель по имени (1 день) → API (~1 нед.) → большие модели (~1 нед.).</li>
+  </ul></li>
+</ul>
+
+<h2>8. Что осталось владельцу</h2>
+<ul>
+<li><b>Mainnet для демо (выбрано: 10 лет ренты, 7.1 TON):</b> 0.67 TON разово + 0.58 TON/год ренты (10 лет ≈ 6.5 TON ≈ $5; 100 лет ≈ 59 TON ≈ $46).</li>
+<li><b>Одно решение:</b> насколько "навсегда".
+  <ul>
+  <li>Предоплатить N лет ренты в контрактах: гарантия протокола, по карману только для малых моделей.</li>
+  <li>Или bag + хеш в сети: дёшево, тянет даже gpt-oss-20b, но живёт, пока есть сиды и провайдеры.</li>
+  </ul></li>
+</ul>
+<p class="small">Репозиторий: ~/Desktop/ton-llm (локальные коммиты, не запушено). Таблица из build/costs.json (scripts/costs.mjs).</p>
+</body></html>

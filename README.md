@@ -20,7 +20,7 @@ Demo model: llama2.c `stories260K` (260K params, fp32, 1,056,540 B) + `tok512.bi
     open web/index.html         # loads the model from the sandbox snapshot (web/chain/sandbox-snapshot.js)
 
 ## Testnet (needs one human step)
-1. `node scripts/deploy-testnet.mjs <secret-dir>` creates a test wallet (mnemonic in `<secret-dir>/wallet.mnemonic`, mode 600, never printed) and prints its address.
+1. `node scripts/deploy.mjs <secret-dir>` creates a test wallet (mnemonic in `<secret-dir>/wallet.mnemonic`, mode 600, never printed) and prints its address.
 2. Get ~1.1 testnet TON from the Telegram bot @testgiver_ton_bot (send the address; usually 2 TON per request).
 3. Rerun the same command. It funds the 19 chunk addresses in one wallet transfer, sends the 19 external deploys, reads everything back from testnet and checks SHA-256, then prints the page URL (`web/index.html?chain=...&manifest=...`).
 Optional: `TONCENTER_API_KEY` raises the 1 request/s limit.
