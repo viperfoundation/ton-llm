@@ -18,7 +18,7 @@ figcaption { font-size: 8.5pt; color: #5b6672; } .small { font-size: 8.8pt; colo
 <h1>LLM в блокчейне TON: что стоит что</h1>
 <div class="sub">14.12.2026. Цены: TON $0.778, BTC $47,845 (coingecko, mempool.space, 14.12.2026). Конфиг TON: mainnet, toncenter getConfigAll, 14.12.2026.</div>
 
-<!--STATUS--><div style="border:2px solid #2aa9f0;padding:8px 12px;margin:10px 0"><b>Статус 14.12 02:32:</b> <b>ИИ встроен прямо в TON Browser (без бота).</b> Вкладка Bot в мессенджере: модель грузится из mainnet (18 контрактов, sha256 сверен), кэшируется, отвечает локально. Кнопка AI в полях ввода (выключена по умолчанию). Тесты 1989/1989. Сборка: TON Browser AI.app. См. раздел 10.</div><!--/STATUS-->
+<!--STATUS--><div style="border:2px solid #2aa9f0;padding:8px 12px;margin:10px 0"><b>Статус 14.12 02:34:</b> <b>ИИ встроен прямо в TON Browser (без бота) и проверен владельцем в приложении:</b> вкладка Bot загрузила модель из mainnet (18 контрактов, sha256 сверен) и ответила локально. Обрыв ответа на полуслове исправлен (новая сборка TON Browser AI (new).app). Тесты 1991/1991. См. раздел 10.</div><!--/STATUS-->
 
 <h2>LLM в блокчейне TON: сделано (mainnet)</h2>
 <ul>
@@ -152,10 +152,18 @@ figcaption { font-size: 8.5pt; color: #5b6672; } .small { font-size: 8.8pt; colo
 <li><b>Кнопка AI</b> в полях ввода лички и комнаты: дописывает черновик моделью на устройстве, <b>никогда не отправляет</b>. По умолчанию выключена: Настройки → Experimental (там же адрес манифеста, по умолчанию mainnet).</li>
 <li><b>Тесты:</b> 1989/1989 (7 новых: сборка из контрактов, отказ при неверном sha256 чанка и файла, кэш и порча кэша, лимит toncenter 429 в теле ответа, вкладка Bot отвечает, кнопка AI не отправляет). type-check, lint, architecture, format — чисто.</li>
 <li><b>Сборка:</b> ~/Desktop/TON Browser AI.app (ветка feat/onchain-llm, коммит ab790fc на основе d1da0be, ядро — то же, что в "TON Browser multi-domain.app"). Локально, не запушено.</li>
-<li><b>Не проверено:</b> живой прогон внутри собранного приложения мной (по правилу: не запускать при открытом браузере владельца); качество ответов: модель только продолжает сказки на английском, это проверка труб, не польза.</li>
+<li><b>Проверено владельцем в собранном приложении</b> (TON Browser AI.app, 14.12 02:31–02:32): загрузка из mainnet 3/18 → 16/18 → "18 contracts, every SHA-256 verified" → ответ на "once upon a time..." (скриншоты 1–4 ниже, его окно, без обрезки).</li>
+<li><b>Доработка после его прогона:</b> ответ обрывался на полуслове ("a big box of squa"); теперь ответ и черновик кнопки AI заканчиваются на последнем предложении (или слове). Коммит 83797b1, тесты 1991/1991. Новая сборка: ~/Desktop/TON Browser AI (new).app (запущенную не трогал).</li>
+<li><b>Ограничение:</b> модель только продолжает сказки на английском — это проверка труб, не польза.</li>
 </ul>
-<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-bot-loading.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>1. Первое открытие вкладки Bot: загрузка из блокчейна, прогресс по контрактам (в этом снимке события прогресса поданы заглушкой IPC; настоящий прогресс шлёт main-процесс).</figcaption></figure>
-<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-bot-chat.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>2. Чат с моделью: в шапке модель, адрес манифеста (ссылка на tonviewer), sha256, "MIT · karpathy/llama2.c". Ответы сгенерированы реальным движком в Worker на байтах из mainnet.</figcaption></figure>
-<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-composer.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>3. Личка: пользователь написал "Once upon a time, a little cat", нажал AI — модель дописала текст в поле ввода; сообщение не отправлено.</figcaption></figure>
+<h3>Прогон владельца (реальное приложение, mainnet)</h3>
+<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-owner-1.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>1. <b>Приложение владельца.</b> Первое открытие вкладки Bot: загрузка из блокчейна, контракт 3/18.</figcaption></figure>
+<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-owner-2.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>2. <b>Приложение владельца.</b> Загрузка идёт дальше (по контрактам, sha256 каждого сверяется).</figcaption></figure>
+<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-owner-3.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>3. <b>Приложение владельца.</b> Готово: "Model downloaded from TON: 18 contracts, every SHA-256 verified."</figcaption></figure>
+<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-owner-4.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>4. <b>Приложение владельца.</b> Ответ модели на "once upon a time..." — сгенерирован на его Mac, ничего не ушло в сеть. Обрыв "squa" в конце исправлен в новой сборке.</figcaption></figure>
+<h3>Стенд с реальными компонентами (для деталей)</h3>
+<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-bot-loading.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>5. Первое открытие вкладки Bot: загрузка из блокчейна, прогресс по контрактам (в этом снимке события прогресса поданы заглушкой IPC; настоящий прогресс шлёт main-процесс).</figcaption></figure>
+<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-bot-chat.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>6. Чат с моделью: в шапке модель, адрес манифеста (ссылка на tonviewer), sha256, "MIT · karpathy/llama2.c". Ответы сгенерированы реальным движком в Worker на байтах из mainnet.</figcaption></figure>
+<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-composer.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>7. Личка: пользователь написал "Once upon a time, a little cat", нажал AI — модель дописала текст в поле ввода; сообщение не отправлено.</figcaption></figure>
 <p class="small">Репозиторий: ~/Desktop/ton-llm (локальные коммиты, не запушено). Таблица из build/costs.json (scripts/costs.mjs).</p>
 </body></html>
