@@ -18,8 +18,17 @@ figcaption { font-size: 8.5pt; color: #5b6672; } .small { font-size: 8.8pt; colo
 <h1>LLM в блокчейне TON: что стоит что</h1>
 <div class="sub">14.12.2026. Цены: TON $0.778, BTC $47,845 (coingecko, mempool.space, 14.12.2026). Конфиг TON: mainnet, toncenter getConfigAll, 14.12.2026.</div>
 
-<!--STATUS--><div style="border:2px solid #2aa9f0;padding:8px 12px;margin:10px 0"><b>Статус 14.12 02:01:</b> Ждём пополнения кошелька <code>UQCEktV6ztOKUDK7qxBuZMJCru67mss69303OL5I9qGcMugU</code> на 1.5991 TON (QR: ~/Desktop/ton-llm-topup-qr.png). Как придут деньги, выкладка запустится сама.</div><!--/STATUS-->
+<!--STATUS--><div style="border:2px solid #2aa9f0;padding:8px 12px;margin:10px 0"><b>Статус 14.12 02:21:</b> <b>Модель в mainnet и работает из сети.</b> 19 контрактов, sha256 сверен, страница грузит модель из блокчейна и пишет текст. Потрачено 1.503 TON. Дальше: ИИ прямо в TON Browser без бота (в работе).</div><!--/STATUS-->
 
+<h2>LLM в блокчейне TON: сделано (mainnet)</h2>
+<ul>
+<li><b>Модель:</b> karpathy/llama2.c stories260K (MIT, авторство и текст лицензии записаны в манифест на цепи), 1 062 767 B в 19 контрактах. Выложено 14.12.2026.</li>
+<li><b>Манифест:</b> <code>EQC12sq_RLRSRcp7Xr-IpRTf4UfGiXHbtEghC0_jRGkukqus</code> — tonviewer.com/EQC12sq_RLRSRcp7Xr-IpRTf4UfGiXHbtEghC0_jRGkukqus</li>
+<li><b>Потрачено:</b> 1.503 TON (~$1.17): выкладка + рента на 1 год. Остаток 0.147 TON на кошельке выкладки. Продлить: отправить TON на контракты (0.032 TON за контракт-год).</li>
+<li><b>Проверено:</b> скрипт выкладки прочитал всё обратно из mainnet и сверил sha256; страница ниже грузит модель прямо из mainnet через публичный toncenter (27.6 с из-за лимита 1 запрос/с) и генерирует текст в браузере. Сравнение: Brok на Bitcoin — 8.17 MB за ~$990.</li>
+</ul>
+<img src="mainnet-demo.png" style="width:70%;border:1px solid #ccc">
+<p class="small">Страница: web/index.html?chain=https%3A%2F%2Ftoncenter.com%2Fapi%2Fv2&amp;manifest=EQC12sq_…ukqus. Скриншот снят headless Chrome с реальной загрузкой из mainnet.</p>
 <div class="kpi">
 <div><b>0.67 TON</b><span>демо-модель 1.06 MB в контрактах, разово ($0.52)</span></div>
 <div><b>0.58 TON/год</b><span>рента за неё же ($0.45); 100 лет ≈ 59 TON ($46)</span></div>

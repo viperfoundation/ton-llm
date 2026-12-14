@@ -63,9 +63,10 @@ function toncenterSource(endpoint) {
   return async address => {
     for (let attempt = 0; ; attempt++) {
       const r = await fetch(`${endpoint}/getAddressInformation?address=${encodeURIComponent(address)}`);
-      if (r.status === 429 && attempt < 8) { await new Promise(s => setTimeout(s, 1100)); continue; }
-      const j = await r.json();
-      if (!j.ok) throw new Error(`${address}: ${j.error}`);
+      const j = await r.json().catch(() => ({ ok: false, code: r.status }));
+      // toncenter without a key allows ~1 request/s; it signals the limit by HTTP status or by code in the body
+      if ((r.status === 429 || j.code === 429) && attempt < 20) { await new Promise(s => setTimeout(s, 1500)); continue; }
+      if (!j.ok) throw new Error(`${address}: ${j.error || j.result || 'HTTP ' + r.status}`);
       if (j.result.state !== 'active') throw new Error(`${address}: account is ${j.result.state}`);
       return b64(j.result.data);
     }
