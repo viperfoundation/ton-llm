@@ -1,0 +1,7 @@
+ton-llm
+Copyright 2026 Viper Foundation. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party: model/stories260K.bin, model/tok512.bin and the llama2.c format/algorithm ported in src/llama2.js
+come from https://github.com/karpathy/llama2.c and https://huggingface.co/karpathy/tinyllamas,
+MIT License, Copyright (c) 2023 Andrej. The full MIT text is in src/attribution.mjs and is stored
+on chain in the release manifest.
