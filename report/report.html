@@ -18,7 +18,7 @@ figcaption { font-size: 8.5pt; color: #5b6672; } .small { font-size: 8.8pt; colo
 <h1>LLM в блокчейне TON: что стоит что</h1>
 <div class="sub">14.12.2026. Цены: TON $0.778, BTC $47,845 (coingecko, mempool.space, 14.12.2026). Конфиг TON: mainnet, toncenter getConfigAll, 14.12.2026.</div>
 
-<!--STATUS--><div style="border:2px solid #2aa9f0;padding:8px 12px;margin:10px 0"><b>Статус 14.12 02:21:</b> <b>Модель в mainnet и работает из сети.</b> 19 контрактов, sha256 сверен, страница грузит модель из блокчейна и пишет текст. Потрачено 1.503 TON. Дальше: ИИ прямо в TON Browser без бота (в работе).</div><!--/STATUS-->
+<!--STATUS--><div style="border:2px solid #2aa9f0;padding:8px 12px;margin:10px 0"><b>Статус 14.12 02:32:</b> <b>ИИ встроен прямо в TON Browser (без бота).</b> Вкладка Bot в мессенджере: модель грузится из mainnet (18 контрактов, sha256 сверен), кэшируется, отвечает локально. Кнопка AI в полях ввода (выключена по умолчанию). Тесты 1989/1989. Сборка: TON Browser AI.app. См. раздел 10.</div><!--/STATUS-->
 
 <h2>LLM в блокчейне TON: сделано (mainnet)</h2>
 <ul>
@@ -145,5 +145,17 @@ figcaption { font-size: 8.5pt; color: #5b6672; } .small { font-size: 8.8pt; colo
 <figure style="break-inside:avoid;margin:3mm 0"><img src="bot-dm.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>1. Личка с ботом (реальные компоненты, реальные данные e2e). Вопрос пользователя → ответ бота с меткой <code>AI · stories260K · sha256 b0a507e7</code>. Второе сообщение "and then?" пришло через доли секунды — бот промолчал (лимит частоты). Последнее сообщение с меткой AI бот тоже игнорирует (защита от петель бот↔бот).</figcaption></figure>
 <figure style="break-inside:avoid;margin:3mm 0"><img src="bot-room.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>2. Комната "AI test" (реальные компоненты, реальные данные e2e). На "hello everyone" бот молчит; на "@helper Once upon a time a dog" отвечает в комнату от своего имени, с меткой AI.</figcaption></figure>
 <figure style="break-inside:avoid;margin:3mm 0"><img src="mode2-concept.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>3. <b>Концепт</b> режима 2 (в браузере этого нет): кнопки "Summarize / Draft reply / Translate" над полем ввода — модель на устройстве пользователя, ничего не уходит наружу. Сделано на копии настоящего DmView с добавленной строкой кнопок; переписка — та же реальная из e2e.</figcaption></figure>
+<h2 class="pb">10. ИИ прямо в TON Browser (без бота)</h2>
+<ul>
+<li><b>Сделано:</b> в мессенджере TON Browser новая вкладка <b>Bot</b> (рядом с Groups / Messages / Profile). При первом открытии браузер сам читает модель из блокчейна TON (манифест <code>EQC12sq_…ukqus</code> + 18 контрактов, toncenter v2), сверяет sha256 каждого контракта и каждого файла, кладёт проверенные байты в кэш профиля (userData/onchain-ai) — дальше грузится из кэша, с повторной проверкой sha256. Модель работает в Web Worker, интерфейс не тормозит. Отдельного бота и сервера нет, ядро tonnet-messenger не менялось.</li>
+<li><b>Доказано:</b> TS-порт читателя браузера загрузил модель из mainnet (18/18 контрактов, 26.4 с, sha256 совпали); TS-порт llama2 выдаёт тот же текст, что оригинал ton-llm (жадный режим, побайтно). Скриншоты ниже — реальные компоненты и реальный движок (Worker) на этих байтах из mainnet; заглушен только IPC.</li>
+<li><b>Кнопка AI</b> в полях ввода лички и комнаты: дописывает черновик моделью на устройстве, <b>никогда не отправляет</b>. По умолчанию выключена: Настройки → Experimental (там же адрес манифеста, по умолчанию mainnet).</li>
+<li><b>Тесты:</b> 1989/1989 (7 новых: сборка из контрактов, отказ при неверном sha256 чанка и файла, кэш и порча кэша, лимит toncenter 429 в теле ответа, вкладка Bot отвечает, кнопка AI не отправляет). type-check, lint, architecture, format — чисто.</li>
+<li><b>Сборка:</b> ~/Desktop/TON Browser AI.app (ветка feat/onchain-llm, коммит ab790fc на основе d1da0be, ядро — то же, что в "TON Browser multi-domain.app"). Локально, не запушено.</li>
+<li><b>Не проверено:</b> живой прогон внутри собранного приложения мной (по правилу: не запускать при открытом браузере владельца); качество ответов: модель только продолжает сказки на английском, это проверка труб, не польза.</li>
+</ul>
+<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-bot-loading.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>1. Первое открытие вкладки Bot: загрузка из блокчейна, прогресс по контрактам (в этом снимке события прогресса поданы заглушкой IPC; настоящий прогресс шлёт main-процесс).</figcaption></figure>
+<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-bot-chat.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>2. Чат с моделью: в шапке модель, адрес манифеста (ссылка на tonviewer), sha256, "MIT · karpathy/llama2.c". Ответы сгенерированы реальным движком в Worker на байтах из mainnet.</figcaption></figure>
+<figure style="break-inside:avoid;margin:3mm 0"><img src="browser-ai-composer.png" style="width:100%;border:1px solid #d6dbe1"><figcaption>3. Личка: пользователь написал "Once upon a time, a little cat", нажал AI — модель дописала текст в поле ввода; сообщение не отправлено.</figcaption></figure>
 <p class="small">Репозиторий: ~/Desktop/ton-llm (локальные коммиты, не запушено). Таблица из build/costs.json (scripts/costs.mjs).</p>
 </body></html>
