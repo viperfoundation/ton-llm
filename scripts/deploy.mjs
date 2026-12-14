@@ -10,6 +10,7 @@ import { mnemonicNew, mnemonicToPrivateKey } from '@ton/crypto';
 import { toNano, SendMode, fromNano } from '@ton/core';
 import { buildRelease, deployExternal } from '../src/pack.mjs';
 import { readRelease, toncenterSource } from '../src/reader.js';
+import { ATTRIBUTION } from '../src/attribution.mjs';
 
 const MAIN = process.env.NETWORK === 'mainnet';
 const ENDPOINT = MAIN ? 'https://toncenter.com/api/v2' : 'https://testnet.toncenter.com/api/v2';
@@ -26,7 +27,7 @@ const client = new TonClient({ endpoint: ENDPOINT + '/jsonRPC', apiKey: process.
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const retry = async f => { for (let i = 0; ; i++) { try { return await f(); } catch (e) { if (i > 8) throw e; await sleep(1500); } } };
 
-const rel = buildRelease({ name: 'stories260K on TON', format: 'llama2.c fp32' },
+const rel = buildRelease({ name: 'stories260K on TON', format: 'llama2.c fp32', ...ATTRIBUTION },
   ['stories260K.bin', 'tok512.bin'].map(n => ({ name: n, buf: fs.readFileSync('model/' + n) })));
 const need = PER_CHUNK * BigInt(rel.chunks.length) + toNano('0.1');
 const addr = wallet.address.toString({ testOnly: !MAIN, bounceable: false });

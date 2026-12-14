@@ -2,9 +2,9 @@
 # waits for the mainnet wallet to be funded, deploys, verifies, updates the report
 cd "${0:A:h}/.."
 S=~/.config/ton-llm/mainnet; A=$(head -1 $S/address.txt)
-report/update.sh "Ждём пополнения кошелька <code>$A</code> на 7.2 TON (QR: ~/Desktop/ton-llm-topup-qr.png). Как придут деньги, выкладка запустится сама."
+report/update.sh "Ждём пополнения кошелька <code>$A</code> на $(sed -n 2p $S/address.txt) TON (QR: ~/Desktop/ton-llm-topup-qr.png). Как придут деньги, выкладка запустится сама."
 while true; do
-  NETWORK=mainnet YEARS=10 nice -n 10 node scripts/deploy.mjs $S > logs/mainnet.log 2>&1; rc=$?
+  NETWORK=mainnet YEARS=${YEARS:-1} nice -n 10 node scripts/deploy.mjs $S > logs/mainnet.log 2>&1; rc=$?
   [ $rc -eq 0 ] && break
   [ $rc -ne 2 ] && { report/update.sh "Ошибка выкладки (код $rc), смотрю: $(tail -1 logs/mainnet.log | sed 's/[<>&]//g')"; sleep 120; continue; }
   sleep 60
