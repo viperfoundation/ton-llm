@@ -27,7 +27,7 @@ Optional: `TONCENTER_API_KEY` raises the 1 request/s limit.
 
 ## Mainnet
 Deployed 2026-12-14: manifest `EQC12sq_RLRSRcp7Xr-IpRTf4UfGiXHbtEghC0_jRGkukqus` (19 contracts, 1 year of rent prepaid, 1.503 TON). Open `web/index.html?chain=https%3A%2F%2Ftoncenter.com%2Fapi%2Fv2&manifest=EQC12sq_RLRSRcp7Xr-IpRTf4UfGiXHbtEghC0_jRGkukqus`.
-Previously not done. Same script with the endpoint changed; cost for this demo ~0.67 TON upfront + ~0.58 TON per year of rent (see `npm run costs`).
+Command: `NETWORK=mainnet YEARS=1 node scripts/deploy.mjs <secret-dir>`. Cost for this demo ~0.67 TON upfront + ~0.58 TON per year of rent (see `npm run costs`).
 
 ## License
 Apache-2.0 for this repository's code (LICENSE, NOTICE). The model files and the llama2.c port are MIT (karpathy/llama2.c), see NOTICE.
